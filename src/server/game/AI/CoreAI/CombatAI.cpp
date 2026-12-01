@@ -16,6 +16,7 @@
 */
 
 #include "CombatAI.h"
+#include "Spell.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Vehicle.h"
@@ -133,6 +134,15 @@ void CasterAI::InitializeAI()
             continue;
 
         hasCombatSpell = true;
+        SpellRangeEntry const* range = sSpellMgr->GetSpellInfo(spellId)->RangeEntry;
+        if (range && range->type == SPELL_RANGE_MELEE &&
+            (info.target == AITARGET_VICTIM || info.target == AITARGET_ENEMY || info.target == AITARGET_DEBUFF))
+        {
+            // A zero chase offset uses the movement generator's melee reach check.
+            m_attackDist = 0.0f;
+            break;
+        }
+
         m_attackDist = std::min(m_attackDist, info.maxRange);
     }
 
